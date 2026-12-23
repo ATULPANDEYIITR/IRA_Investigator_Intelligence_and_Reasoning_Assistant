@@ -1,0 +1,31 @@
+services:
+  ira:
+    build: .
+    image: ira-assistant:local
+    restart: unless-stopped
+    environment:
+      IRA_API_KEY: ${IRA_API_KEY:?Set IRA_API_KEY in .env}
+      IRA_DB_PATH: /app/data/ira.sqlite3
+      IRA_MAX_UPLOAD_BYTES: ${IRA_MAX_UPLOAD_BYTES:-10485760}
+      IRA_HOST: 0.0.0.0
+      IRA_PORT: 8000
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ira-data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  ira-data:
