@@ -9,7 +9,7 @@ import os
 import re
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import quote
 
@@ -29,7 +29,7 @@ app = FastAPI(title="IRA Investigator Intelligence and Reasoning Assistant", ver
 
 
 def stamp() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def db() -> sqlite3.Connection:
