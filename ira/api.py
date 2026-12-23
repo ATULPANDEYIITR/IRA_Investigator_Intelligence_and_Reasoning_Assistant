@@ -10,10 +10,10 @@ import re
 import sqlite3
 import unicodedata
 import uuid
+from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
-from collections.abc import Iterator
 from typing import Literal
 from urllib.parse import quote
 
