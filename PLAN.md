@@ -14,7 +14,7 @@ Build a local-first, analyst-controlled workspace for case records, notes, evide
 - [x] Add meaningful API and entry-point tests.
 - [x] Add CI for linting, compilation, and tests on supported Python versions.
 - [x] Add a non-root Docker image and loopback-only Compose deployment.
-- [ ] Verify pushed GitHub Actions runs.
+- [x] Verify pushed GitHub Actions runs on Python 3.11, 3.12, and 3.13 (dependency installation, Ruff, compilation, and tests passed).
 - [ ] Build and run the container on a Docker-enabled host.
 - [ ] Perform a fresh clone and README-only verification in a network-enabled environment.
 - [ ] Create a release tag after external verification passes.

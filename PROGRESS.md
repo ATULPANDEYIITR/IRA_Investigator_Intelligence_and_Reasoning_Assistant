@@ -13,17 +13,19 @@ Last updated: 2026-12-23
 - [x] Added transactional hash-linked audit events and an audit verification endpoint.
 - [x] Added package metadata, documentation, security policy, environment example, CI, Dependabot, and Docker/Compose configuration.
 - [x] Local compile check and pytest: 16 passed. Editable installation, wheel build, and API smoke test succeeded.
+- [x] Remote CI verified the published code on Python 3.11, 3.12, and 3.13.
+- [x] GitHub Actions updated to `actions/checkout@v7` and `actions/setup-python@v7`.
 
 ## Pending external verification
-- [ ] Publish reviewed changes to main and verify the remote tree.
-- [ ] Confirm GitHub Actions results.
+- [x] Published the implementation and documentation directly to main; latest verified head: `d6e7604b973fdf326540fa8368f32f732d7894bc`.
+- [x] GitHub Actions run `51230982648` passed on Python 3.11, 3.12, and 3.13 (dependency installation, Ruff, compilation, and all 16 tests).
 - [ ] Build and run Docker image; Docker is unavailable in this environment.
 - [ ] Fresh-clone and README-only verification; local Git clone cannot resolve github.com here.
 - [ ] Create a release tag after external verification. Tag creation is unavailable through the connected GitHub actions.
 
 ## Environment limitations
 - Local container cannot resolve github.com. Repository access and writes use the authenticated GitHub connection.
-- Ruff is not installed and package-network DNS is unavailable; CI must confirm lint.
+- Ruff is not installed locally and package-network DNS is unavailable; remote CI passed Ruff on all three Python versions.
 - Docker is unavailable locally.
 - Global `pip check` reports an unrelated environment conflict: moviepy 2.2.1 requires Pillow below 12, while Pillow 12.3.0 is installed.
 
