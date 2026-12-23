@@ -5,34 +5,43 @@ Last updated: 2026-12-23
 ## Completed
 - [x] Confirmed GitHub account ATULPANDEYIITR has admin and push permissions.
 - [x] Confirmed default branch main and original head `059183448b874b887880b0aec7f5797727a28465`.
-- [x] Created `backup-before-agent` branch at the original head. Tag creation is not exposed by the available connector.
+- [x] Created `backup-before-agent` branch at the original head; rechecked that it remains unchanged.
 - [x] Inspected the original tree, source, requirements, tests, history, issues, pull requests, workflows, branches, and releases.
-- [x] Baseline: print-only entry point and a test that asserted only `True`.
-- [x] Implemented analyst-controlled FastAPI/SQLite workflows for cases, notes, evidence, and hypotheses.
-- [x] Added API-key authorization, bounded Base64 evidence intake, SHA-256 verification, safe download headers, and same-case evidence references.
-- [x] Added transactional hash-linked audit events and an audit verification endpoint.
-- [x] Added package metadata, setup/usage/architecture/security documentation, environment example, CI, Dependabot, and Docker/Compose configuration.
-- [x] Added a 16-test API and entry-point suite. Local compile, editable installation, wheel build, and API smoke test succeeded.
-- [x] Published the complete application and deployment foundation to `main`; latest application commit: `bfa0dded3e3a37202f6812b34e75309ea8227b42`.
-- [x] GitHub Actions run `51231634900` passed on Python 3.11, 3.12, and 3.13. Each job passed dependency installation, Ruff lint, compilation, and all 16 tests.
-- [x] Updated GitHub Actions to `actions/checkout@v7` and `actions/setup-python@v7`.
-- [x] Replaced the deprecated Starlette `httpx` TestClient compatibility path with `httpx2`; the final CI matrix passed with this dependency.
+- [x] Replaced the print-only scaffold with an analyst-controlled FastAPI and SQLite API for cases, notes, evidence, and hypotheses.
+- [x] Added shared-key authorization, strict request models, same-case evidence references, validated filenames/MIME types, bounded evidence storage, SHA-256 download verification, and safe response headers.
+- [x] Added an ASGI request-body cap that rejects oversized requests before JSON parsing, including chunked uploads without a declared Content-Length.
+- [x] Added explicit SQLite connection lifecycle management, rollback on exceptions, WAL/busy-timeout settings, and indexes for case-scoped list queries.
+- [x] Added bounded pagination with stable ordering for case, note, evidence, and hypothesis lists.
+- [x] Strengthened audit verification to detect tampering in payloads, hash links, and mirrored actor/action/case/timestamp columns.
+- [x] Rejected unknown request fields, unsafe filename control characters, and use of one evidence item as both supporting and contradicting the same hypothesis.
+- [x] Expanded the API and entry-point suite to 27 test cases.
+- [x] Added Docker `.dockerignore`, configurable loopback-published Compose port, non-root/read-only Compose runtime, and Docker Compose CI smoke verification.
+- [x] Updated README, SECURITY, CHANGELOG, PLAN, and PROGRESS documentation.
+- [x] GitHub Actions run `51233966950` passed: Python 3.11, 3.12, and 3.13 each passed dependency installation, Ruff lint, compilation, and all 27 tests. The Docker Compose job also passed health, authenticated case creation, evidence upload/download, and audit verification.
+- [x] Upgraded GitHub Actions to `actions/checkout@v7` and `actions/setup-python@v7`.
+- [x] Replaced deprecated Starlette httpx test-client compatibility with `httpx2`.
 
-## Pending external verification
-- [ ] Build and run the Docker image on a Docker-enabled host; Docker is unavailable in this environment.
-- [ ] Perform a fresh local clone and README-only verification; local Git clone cannot resolve github.com here. GitHub Actions checkout succeeded.
-- [ ] Create backup and release tags. Tag and release creation are not exposed by the connected GitHub actions.
+## Current remote state
+- Default branch: `main`.
+- Latest verified application/CI commit: `b02025942f99900ac0362848a4cff68494f82fc8`.
+- Full CI run: [51233966950](https://github.com/ATULPANDEYIITR/IRA_Investigator_Intelligence_and_Reasoning_Assistant/actions/runs/51233966950).
+- Original backup branch: `backup-before-agent` at `059183448b874b887880b0aec7f5797727a28465`.
+
+## Pending
+- [ ] Run a separate fresh clone and README-only installation outside this restricted local network. GitHub Actions successfully checked out the repository and ran the project workflow.
+- [ ] Create a backup tag and a release tag. The connected GitHub actions expose branch updates and read-only release/tag inspection, but not tag/release creation.
 
 ## Environment limitations
 - Local container cannot resolve github.com. Repository access and writes use the authenticated GitHub connection.
-- Ruff is not installed locally and package-network DNS is unavailable; remote CI passed Ruff on all three Python versions.
-- Docker is unavailable locally.
+- Docker is unavailable in this local environment. The Docker image and hardened Compose runtime were built and smoke-tested successfully on a GitHub-hosted Docker runner.
+- Ruff is not installed locally and package-network DNS is unavailable; GitHub Actions passed Ruff on all three supported Python versions.
 - Global `pip check` reports an unrelated environment conflict: moviepy 2.2.1 requires Pillow below 12, while Pillow 12.3.0 is installed.
 
 ## Decisions
 - Chose API-first FastAPI and SQLite because no functioning UI or product stack existed.
 - All hypothesis statements and confidence values are analyst-entered; no suspect scoring or automated conclusions.
-- Evidence uses Base64 JSON with a 10 MiB decoded default limit.
+- Evidence uses Base64 JSON with a 10 MiB decoded default limit and a request-body cap sized for the encoded payload and JSON envelope.
 - Case writes and audit appends use immediate SQLite transactions.
+- Audit verification checks both the chained payload hashes and matching mirrored metadata columns.
 - No deletion endpoints exist for cases, notes, evidence, or audit events.
-- Local entry point defaults to 127.0.0.1; Compose binds the host port to loopback.
+- Local entry point defaults to 127.0.0.1; Compose binds the host port to loopback by default.
