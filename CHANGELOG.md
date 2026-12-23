@@ -9,3 +9,6 @@
 - Same-case evidence reference validation and audit hash-chain verification.
 - Automated tests, Python package metadata, GitHub Actions CI, Dependabot, and Docker deployment files.
 - Setup, API, configuration, architecture, security, and troubleshooting documentation.
+
+### Changed
+- Use Starlette's supported httpx2 test client instead of the deprecated httpx compatibility path.
