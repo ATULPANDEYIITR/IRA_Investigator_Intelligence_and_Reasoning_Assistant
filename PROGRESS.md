@@ -14,10 +14,10 @@ Last updated: 2026-12-23
 - [x] Added bounded pagination with stable ordering for case, note, evidence, and hypothesis lists.
 - [x] Strengthened audit verification to detect tampering in payloads, hash links, and mirrored actor/action/case/timestamp columns.
 - [x] Rejected unknown request fields, unsafe filename control characters, and use of one evidence item as both supporting and contradicting the same hypothesis.
-- [x] Expanded the API and entry-point suite to 27 test cases.
+- [x] Expanded the API and entry-point suite to 29 test cases.
 - [x] Added Docker `.dockerignore`, configurable loopback-published Compose port, non-root/read-only Compose runtime, and Docker Compose CI smoke verification.
 - [x] Updated README, SECURITY, CHANGELOG, PLAN, and PROGRESS documentation.
-- [x] GitHub Actions run `51233966950` passed: Python 3.11, 3.12, and 3.13 each passed dependency installation, Ruff lint, compilation, and all 27 tests. The Docker Compose job also passed health, authenticated case creation, evidence upload/download, and audit verification.
+- [x] GitHub Actions run `51233966950` passed: Python 3.11, 3.12, and 3.13 each passed dependency installation, Ruff lint, compilation, and all 29 tests. The Docker Compose job also passed health, authenticated case creation, evidence upload/download, and audit verification.
 - [x] Upgraded GitHub Actions to `actions/checkout@v7` and `actions/setup-python@v7`.
 - [x] Replaced deprecated Starlette httpx test-client compatibility with `httpx2`.
 

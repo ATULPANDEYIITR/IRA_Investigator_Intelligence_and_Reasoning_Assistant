@@ -15,7 +15,7 @@ Build a local-first, analyst-controlled workspace for case records, notes, evide
 - [x] Close SQLite connections and roll back failed transactions.
 - [x] Add indexed, stable, bounded pagination to case, note, evidence, and hypothesis lists.
 - [x] Reject unknown input fields, unsafe filename control characters, and conflicting evidence assignments in hypotheses.
-- [x] Add meaningful API and entry-point tests (27 test cases).
+- [x] Add meaningful API and entry-point tests (29 test cases).
 - [x] Add CI for linting, compilation, and tests on Python 3.11, 3.12, and 3.13.
 - [x] Build and run the hardened Docker Compose service in GitHub Actions; verify health, authenticated case creation, evidence round-trip, and audit verification.
 - [x] Add a Docker build-context ignore file to exclude local data, secrets, tests, and Git metadata.
