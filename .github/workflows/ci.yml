@@ -120,7 +120,6 @@ jobs:
           assert audit["events_checked"] == 2
           print("Container smoke test passed: health, authenticated case creation, evidence round-trip, and audit verification.")
           PY
-          PY
 
   readme-smoke:
     name: Clean checkout and README setup smoke test
