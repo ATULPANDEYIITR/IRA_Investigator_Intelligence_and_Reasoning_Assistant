@@ -12,3 +12,11 @@
 
 ### Changed
 - Use Starlette's supported httpx2 test client instead of the deprecated httpx compatibility path.
+
+### Improved
+- Close every SQLite connection and explicitly roll back failed transactions.
+- Reject oversized request bodies before FastAPI parses them, including chunked bodies without a declared length.
+- Detect tampering in audit metadata columns as well as payload and hash-chain changes.
+- Add indexed, bounded pagination to case, note, evidence, and hypothesis lists.
+- Reject unknown input fields, unsafe filename control characters, and contradictory use of one evidence item in a hypothesis.
+- Remove the unused empty starter package directory.

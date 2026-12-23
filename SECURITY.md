@@ -11,3 +11,8 @@ Do not publish API keys, private case records, evidence files, or exploit detail
 - The audit chain is tamper-evident, not immutable. A database administrator can rewrite the database and recompute hashes.
 - The API key is shared-secret access control. `X-IRA-Actor` is caller-supplied metadata, not a verified identity.
 - Encrypt and restrict access to the database, evidence, host, and backups. Use authorized case material only.
+
+- HTTP request bodies are capped by ASGI middleware before application parsing, including requests without a declared content length.
+- Each SQLite connection is closed after use. Case-scoped list queries have bounded page sizes and stable ordering.
+- Audit verification checks both the hash chain and the consistency of the actor, action, case ID, and timestamp columns against the hashed payload.
+- An evidence item cannot be simultaneously listed as both supporting and contradicting the same hypothesis.

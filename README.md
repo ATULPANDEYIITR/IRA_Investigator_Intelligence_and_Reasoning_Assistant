@@ -9,9 +9,11 @@ IRA is an analyst aid, not an autonomous investigator. It does not identify susp
 - Create, list, read, and update cases.
 - Add and retrieve analyst notes.
 - Upload and retrieve bounded evidence with filename and MIME validation, SHA-256 fingerprints, and safe download headers.
+- Reject oversized HTTP request bodies before FastAPI buffers or parses them.
 - Record analyst hypotheses with supporting and contradicting evidence references scoped to one case.
 - Require a strong API key for all case and audit routes.
-- Verify a hash-linked audit trail.
+- Verify a hash-linked audit trail, including the audit columns that mirror the hashed event payload.
+- Paginate case, note, evidence, and hypothesis lists with stable ordering.
 
 ## Requirements
 
@@ -74,7 +76,7 @@ All case and audit routes require `X-IRA-API-Key`. Configure `IRA_API_KEY` with 
 | POST, GET | `/api/v1/cases/{case_id}/hypotheses` | Create and list analyst hypotheses |
 | GET | `/api/v1/audit/verify` | Verify the audit hash chain |
 
-Case status is one of `open`, `under_review`, or `closed`. Evidence upload uses JSON field `data_base64`; the default decoded size limit is 10 MiB. Each upload returns a SHA-256 digest and download recomputes it before returning bytes. Evidence is never included in metadata or audit payloads. Hypothesis confidence is a human-entered value between 0 and 1, not a model probability. Evidence references must belong to the same case.
+Case status is one of `open`, `under_review`, or `closed`. List endpoints accept `limit` (default 100, maximum 500) and `offset` (default 0). Ordering includes a unique ID tie-breaker so adjacent pages remain deterministic. Evidence upload uses JSON field `data_base64`; the default decoded size limit is 10 MiB. The HTTP middleware also caps complete request bodies before JSON parsing, using a limit sized for the Base64 representation plus a small JSON allowance. Each upload returns a SHA-256 digest and download recomputes it before returning bytes. Evidence is never included in metadata or audit payloads. Hypothesis confidence is a human-entered value between 0 and 1, not a model probability. Evidence references must belong to the same case and cannot be assigned to both the supporting and contradicting lists for one hypothesis.
 
 ## Configuration
 
@@ -97,7 +99,7 @@ tests/               API and entry-point tests
 .github/workflows/   GitHub Actions CI
 ```
 
-SQLite uses foreign keys, WAL journaling, and immediate transactions for writes. The audit chain is tamper-evident while its trusted head remains intact; it is not immutable against an administrator with database access. For higher assurance, export checkpoints to independently controlled immutable storage, restrict database access, encrypt storage and backups, and follow approved acquisition and custody procedures.
+SQLite uses foreign keys, WAL journaling, indexed case-scoped list queries, and immediate transactions for writes. Connections are closed after each operation. The audit verifier checks the event hash chain and confirms that the actor, action, case ID, and timestamp columns agree with their hashed event payload. The audit chain is tamper-evident while its trusted head remains intact; it is not immutable against an administrator with database access. For higher assurance, export checkpoints to independently controlled immutable storage, restrict database access, encrypt storage and backups, and follow approved acquisition and custody procedures.
 
 ## Docker deployment
 
@@ -126,6 +128,7 @@ GitHub Actions runs Ruff, compilation, and tests on Python 3.11, 3.12, and 3.13.
 - Analyst labels are metadata, not verified identities or proof of authorship.
 - Evidence is stored unencrypted by the application in SQLite. Protect the host, database, and backups.
 - SHA-256 detects byte changes relative to the stored digest; it does not certify authenticity or legal chain of custody.
+- Request bodies are capped before application parsing. The default body cap is sized to accommodate the 10 MiB decoded evidence limit encoded as Base64 plus JSON overhead.
 - A database administrator can rewrite the audit database and recompute the chain.
 - Do not use IRA to automatically decide guilt, rank people, or recommend coercive action.
 
