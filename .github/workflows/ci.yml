@@ -120,3 +120,86 @@ jobs:
           assert audit["events_checked"] == 2
           print("Container smoke test passed: health, authenticated case creation, evidence round-trip, and audit verification.")
           PY
+          PY
+
+  readme-smoke:
+    name: Clean checkout and README setup smoke test
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out a clean repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install and run following the README
+        env:
+          IRA_API_KEY: ira-readme-ci-key-0123456789-abcdefghijklmnopqrstuvwxyz
+        run: |
+          set -euo pipefail
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+          python main.py > /tmp/ira-readme-smoke.log 2>&1 &
+          server_pid=$!
+          cleanup() {
+            kill "$server_pid" 2>/dev/null || true
+            wait "$server_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          python - <<'PY'
+          import json
+          import os
+          import time
+          from urllib.error import URLError
+          from urllib.request import Request, urlopen
+
+          base = "http://127.0.0.1:8000"
+          key = os.environ["IRA_API_KEY"]
+
+          def call(path, method="GET", payload=None):
+              data = None if payload is None else json.dumps(payload).encode("utf-8")
+              headers = {"X-IRA-API-Key": key, "X-IRA-Actor": "ci.readme"}
+              if data is not None:
+                  headers["Content-Type"] = "application/json"
+              request = Request(base + path, data=data, headers=headers, method=method)
+              with urlopen(request, timeout=5) as response:
+                  return response.status, response.read()
+
+          deadline = time.monotonic() + 45
+          while True:
+              try:
+                  status, body = call("/health")
+                  if status == 200 and json.loads(body)["status"] == "ok":
+                      break
+              except (URLError, TimeoutError, OSError):
+                  pass
+              if time.monotonic() >= deadline:
+                  with open("/tmp/ira-readme-smoke.log", encoding="utf-8") as log:
+                      print(log.read())
+                  raise RuntimeError("README-started API did not become healthy")
+              time.sleep(1)
+
+          status, body = call(
+              "/api/v1/cases",
+              "POST",
+              {"title": "README setup smoke test", "description": "Synthetic CI record"},
+          )
+          assert status == 201, (status, body)
+          case_id = json.loads(body)["id"]
+
+          status, body = call(
+              f"/api/v1/cases/{case_id}/notes",
+              "POST",
+              {"body": "README setup smoke test note"},
+          )
+          assert status == 201, (status, body)
+
+          status, body = call("/api/v1/audit/verify")
+          audit = json.loads(body)
+          assert status == 200 and audit["valid"] is True
+          assert audit["events_checked"] == 2
+          print("README setup smoke test passed: clean install, python main.py, health, case, note, and audit verification.")
+          PY
