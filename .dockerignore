@@ -1,0 +1,28 @@
+# Version control and CI metadata
+.git
+.github
+
+# Local Python environments and caches
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.coverage*
+htmlcov
+
+# Local runtime data and secrets
+data
+*.sqlite
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+.env
+.env.*
+
+# Tests and generated build output
+tests
+dist
+build
+*.egg-info

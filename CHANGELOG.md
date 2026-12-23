@@ -20,3 +20,7 @@
 - Add indexed, bounded pagination to case, note, evidence, and hypothesis lists.
 - Reject unknown input fields, unsafe filename control characters, and contradictory use of one evidence item in a hypothesis.
 - Remove the unused empty starter package directory.
+
+### Operations
+- Add Docker Compose smoke verification to GitHub Actions, including health, authenticated case creation, evidence round-trip, and audit-chain verification.
+- Add a configurable loopback-published Compose port and exclude local data, secrets, tests, and Git metadata from Docker build context.

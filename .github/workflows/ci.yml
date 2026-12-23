@@ -37,3 +37,86 @@ jobs:
         run: python -m compileall -q ira main.py
       - name: Test
         run: python -m pytest -q
+
+  container:
+    name: Docker Compose smoke test
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Start and verify the production-like Compose service
+        env:
+          IRA_API_KEY: ira-ci-key-0123456789-abcdefghijklmnopqrstuvwxyz
+          IRA_PUBLISHED_PORT: "18000"
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker compose logs ira || true
+            docker compose down --volumes --remove-orphans || true
+          }
+          trap cleanup EXIT
+          docker compose up --build -d
+          python - <<'PY'
+          import base64
+          import json
+          import os
+          import time
+          from urllib.error import URLError
+          from urllib.request import Request, urlopen
+
+          base = "http://127.0.0.1:18000"
+          key = os.environ["IRA_API_KEY"]
+
+          def call(path, method="GET", payload=None):
+              data = None if payload is None else json.dumps(payload).encode("utf-8")
+              headers = {"X-IRA-API-Key": key, "X-IRA-Actor": "ci.container"}
+              if data is not None:
+                  headers["Content-Type"] = "application/json"
+              request = Request(base + path, data=data, headers=headers, method=method)
+              with urlopen(request, timeout=5) as response:
+                  return response.status, response.read()
+
+          deadline = time.monotonic() + 60
+          while True:
+              try:
+                  status, body = call("/health")
+                  if status == 200 and json.loads(body)["status"] == "ok":
+                      break
+              except (URLError, TimeoutError, OSError):
+                  pass
+              if time.monotonic() >= deadline:
+                  raise RuntimeError("Container did not become healthy within 60 seconds")
+              time.sleep(1)
+
+          status, body = call(
+              "/api/v1/cases",
+              "POST",
+              {"title": "Synthetic container smoke test", "description": "CI only"},
+          )
+          assert status == 201, (status, body)
+          case_id = json.loads(body)["id"]
+
+          sample = b"synthetic evidence container smoke test"
+          status, body = call(
+              f"/api/v1/cases/{case_id}/evidence",
+              "POST",
+              {
+                  "filename": "ci-sample.bin",
+                  "data_base64": base64.b64encode(sample).decode("ascii"),
+              },
+          )
+          assert status == 201, (status, body)
+          evidence_id = json.loads(body)["id"]
+
+          status, downloaded = call(
+              f"/api/v1/cases/{case_id}/evidence/{evidence_id}"
+          )
+          assert status == 200 and downloaded == sample
+
+          status, body = call("/api/v1/audit/verify")
+          audit = json.loads(body)
+          assert status == 200 and audit["valid"] is True
+          assert audit["events_checked"] == 2
+          print("Container smoke test passed: health, authenticated case creation, evidence round-trip, and audit verification.")
+          PY

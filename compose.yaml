@@ -10,7 +10,7 @@ services:
       IRA_HOST: 0.0.0.0
       IRA_PORT: 8000
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${IRA_PUBLISHED_PORT:-8000}:8000"
     volumes:
       - ira-data:/app/data
     read_only: true

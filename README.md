@@ -87,6 +87,7 @@ Case status is one of `open`, `under_review`, or `closed`. List endpoints accept
 | `IRA_MAX_UPLOAD_BYTES` | `10485760` | Maximum decoded upload size |
 | `IRA_HOST` | `127.0.0.1` | Bind host for `python main.py` |
 | `IRA_PORT` | `8000` | Bind port for `python main.py` |
+| `IRA_PUBLISHED_PORT` | `8000` | Host loopback port published by Docker Compose |
 
 The Python application does not automatically load `.env`. Export variables in the shell or configure them in your process manager. Docker Compose reads `.env` for variable substitution.
 
@@ -110,7 +111,7 @@ docker compose up --build -d
 docker compose logs -f ira
 ```
 
-Compose binds the host port to loopback, uses a non-root user, a persistent volume, a read-only filesystem, dropped Linux capabilities, and `no-new-privileges`. Do not expose the API to an untrusted network without TLS, firewall restrictions, secret management, monitoring, backups, and an access-control review.
+Compose binds the host port to loopback (configurable with `IRA_PUBLISHED_PORT`), uses a non-root user, a persistent volume, a read-only filesystem, dropped Linux capabilities, and `no-new-privileges`. CI builds the image and runs a Compose smoke test that checks health, authenticated case creation, evidence upload/download, and audit verification. Do not expose the API to an untrusted network without TLS, firewall restrictions, secret management, monitoring, backups, and an access-control review.
 
 ## Tests and CI
 
