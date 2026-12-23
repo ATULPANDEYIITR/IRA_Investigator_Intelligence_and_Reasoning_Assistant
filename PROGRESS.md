@@ -23,12 +23,12 @@ Last updated: 2026-12-23
 
 ## Current remote state
 - Default branch: `main`.
-- Latest verified application/CI commit: `b02025942f99900ac0362848a4cff68494f82fc8`.
-- Full CI run: [51233966950](https://github.com/ATULPANDEYIITR/IRA_Investigator_Intelligence_and_Reasoning_Assistant/actions/runs/51233966950).
+- Latest verified code and workflow commit: `44073993f4e49946f7016489e1e2b40861df4e27`.
+- Full CI run: [51234622302](https://github.com/ATULPANDEYIITR/IRA_Investigator_Intelligence_and_Reasoning_Assistant/actions/runs/51234622302), including the Python matrix, Docker Compose smoke test, and clean README setup test.
 - Original backup branch: `backup-before-agent` at `059183448b874b887880b0aec7f5797727a28465`.
 
 ## Pending
-- [ ] Run a separate fresh clone and README-only installation outside this restricted local network. GitHub Actions successfully checked out the repository and ran the project workflow.
+- [x] GitHub Actions run 51234622302 checked out a clean repository, created a virtual environment, installed the README development setup, started `python main.py`, and passed health, case, note, and audit checks.
 - [ ] Create a backup tag and a release tag. The connected GitHub actions expose branch updates and read-only release/tag inspection, but not tag/release creation.
 
 ## Environment limitations

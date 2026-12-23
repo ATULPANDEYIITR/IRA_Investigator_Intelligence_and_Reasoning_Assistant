@@ -19,7 +19,7 @@ Build a local-first, analyst-controlled workspace for case records, notes, evide
 - [x] Add CI for linting, compilation, and tests on Python 3.11, 3.12, and 3.13.
 - [x] Build and run the hardened Docker Compose service in GitHub Actions; verify health, authenticated case creation, evidence round-trip, and audit verification.
 - [x] Add a Docker build-context ignore file to exclude local data, secrets, tests, and Git metadata.
-- [ ] Perform a fresh clone and README-only verification in a network-enabled environment. GitHub Actions checkout and workflow verification succeeded, but a separate local clone was blocked by network restrictions.
+- [x] Perform a clean GitHub Actions checkout and README setup/startup/API smoke test (run 51234622302 passed). A separate local clone remains unavailable because local DNS cannot resolve github.com.
 - [ ] Create a backup tag and release tag. Tag/release creation is not exposed by the connected GitHub actions.
 
 ## Milestones
